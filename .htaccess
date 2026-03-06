@@ -1,0 +1,66 @@
+# Apache Configuration for QR Photo Hub
+# Security, optimization, and access control
+
+# ============================================================
+# Security Headers
+# ============================================================
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ============================================================
+# Disable Directory Listing
+# ============================================================
+Options -Indexes
+
+# ============================================================
+# Block Direct Access to Sensitive Files
+# ============================================================
+<FilesMatch "^(config\.php|\.env|\.git)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block executable / script uploads from being run in /photos
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^photos/.*\.(php|php5|php7|phtml|pl|cgi|asp|aspx|exe|sh|bat)$ - [F,L]
+</IfModule>
+
+# ============================================================
+# Compression (GZIP)
+# ============================================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# ============================================================
+# Browser Caching
+# ============================================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 week"
+    ExpiresByType image/png  "access plus 1 week"
+    ExpiresByType text/css   "access plus 1 day"
+    ExpiresByType application/javascript "access plus 1 day"
+</IfModule>
+
+# ============================================================
+# PHP Settings (if allowed by server)
+# ============================================================
+<IfModule mod_php.c>
+    php_value upload_max_filesize 2000M
+    php_value post_max_size 2100M
+    php_value max_execution_time 3600
+    php_value max_input_time 3600
+</IfModule>
+
+# ============================================================
+# Default Charset
+# ============================================================
+AddDefaultCharset UTF-8
